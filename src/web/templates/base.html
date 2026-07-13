@@ -17,12 +17,12 @@
         theme: {
             extend: {
                 colors: {
-                    black: '#000000',
-                    surface: '#0A0A0A',
-                    'surface-2': '#141414',
-                    white: '#FFFFFF',
-                    'text-muted': '#86868B',
-                    border: 'rgba(255,255,255,0.08)',
+                    black: '#FFFFFF',
+                    surface: '#F5F5F5',
+                    'surface-2': '#EBEBEB',
+                    white: '#333333',
+                    'text-muted': '#888888',
+                    border: 'rgba(0,0,0,0.08)',
                     sold: 'rgba(255,69,58,0.7)',
                 },
                 fontFamily: {
@@ -45,8 +45,8 @@
         html { scroll-behavior: smooth; }
         body {
             font-family: -apple-system, 'SF Pro Text', Inter, sans-serif;
-            background: #000;
-            color: #fff;
+            background: #FFFFFF;
+            color: #333333;
             -webkit-font-smoothing: antialiased;
         }
         .font-display { font-family: 'Unbounded', sans-serif; }
@@ -54,10 +54,10 @@
 
         /* Header blur on scroll */
         .header-scrolled {
-            background: rgba(0,0,0,0.8);
+            background: rgba(255,255,255,0.8);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
         }
 
         /* Smooth section reveals */
@@ -73,11 +73,11 @@
 
         /* Card hover */
         .device-card {
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid rgba(0,0,0,0.08);
             transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.4s cubic-bezier(0.16,1,0.3,1);
         }
         .device-card:hover {
-            border-color: rgba(255,255,255,0.25);
+            border-color: rgba(0,0,0,0.25);
             transform: scale(1.01);
         }
         .device-card .card-cta {
@@ -99,14 +99,14 @@
 
         /* Chip filter */
         .chip {
-            border: 1px solid rgba(255,255,255,0.15);
+            border: 1px solid rgba(0,0,0,0.15);
             transition: all 0.3s ease;
         }
-        .chip:hover { border-color: rgba(255,255,255,0.4); }
+        .chip:hover { border-color: rgba(0,0,0,0.4); }
         .chip.active {
-            background: #fff;
-            color: #000;
-            border-color: #fff;
+            background: #D1DF3F;
+            color: #333333;
+            border-color: #D1DF3F;
         }
 
         /* Reduced motion */
@@ -129,9 +129,9 @@
             <nav class="hidden md:flex items-center gap-8">
                 <a href="/#catalog" class="text-sm text-text-muted hover:text-white transition-colors">Каталог</a>
                 <a href="/#guarantees" class="text-sm text-text-muted hover:text-white transition-colors">Гарантия</a>
-                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-5 py-2 border border-white/20 rounded-pill hover:bg-white hover:text-black transition-all duration-300">Telegram</a>
+                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-5 py-2 border border-[#333]/20 rounded-pill hover:bg-[#D1DF3F] hover:text-[#333] transition-all duration-300">Telegram</a>
             </nav>
-            <a href="https://t.me/market_chanel_minsk" target="_blank" class="md:hidden font-display text-xs px-4 py-2 border border-white/20 rounded-pill">TG</a>
+            <a href="https://t.me/market_chanel_minsk" target="_blank" class="md:hidden font-display text-xs px-4 py-2 border border-[#333]/20 rounded-pill">TG</a>
         </div>
     </header>
 
@@ -142,7 +142,7 @@
         <div class="max-w-container mx-auto px-6 md:px-12 py-16 md:py-20">
             <div class="grid md:grid-cols-3 gap-12">
                 <div>
-                    <img src="/static/img/logo.png" alt="Gadget Market" class="h-8 w-auto mb-4 opacity-60">
+                    <img src="/static/img/applemax_logo.png" alt="AppleMax" class="h-8 w-auto mb-4 opacity-60">
                     <p class="text-sm text-text-muted">Б/У iPhone с гарантией в Минске.<br>Работаем с 2018 года.</p>
                 </div>
                 <div>
