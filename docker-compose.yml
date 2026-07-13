@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gadget_market
+      POSTGRES_USER: gadget
+      POSTGRES_PASSWORD: gadget
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gadget -d gadget_market"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    build: .
+    command: >
+      sh -c "alembic upgrade head && python seed.py"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gadget:gadget@postgres:5432/gadget_market
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  bot:
+    build: .
+    command: python -m src.bot.main
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gadget:gadget@postgres:5432/gadget_market
+      REDIS_URL: redis://redis:6379/0
+      LOCAL_MEDIA_PATH: /app/media
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: uvicorn src.web.app:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gadget:gadget@postgres:5432/gadget_market
+      LOCAL_MEDIA_PATH: /app/media
+    volumes:
+      - media_data:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  media_data:

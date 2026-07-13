@@ -1,0 +1,648 @@
+{% extends "base.html" %}
+{% block title %}Gadget Market Minsk — б/у iPhone с гарантией{% endblock %}
+
+{% block head_extra %}
+<style>
+#hero {
+    position: relative;
+    height: 900vh;
+    background: #000;
+}
+#hero-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+}
+.hero-ui {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 24px 100px;
+}
+@media(min-width:768px) { .hero-ui { padding: 0 48px 120px; } }
+.hero-slide {
+    position: absolute;
+    bottom: 100px;
+    left: 24px;
+    right: 24px;
+    pointer-events: none;
+    opacity: 0;
+}
+@media(min-width:768px) { .hero-slide { left: 48px; right: 48px; max-width: 600px; } }
+.hero-slide.active { opacity: 1; pointer-events: auto; }
+.hero-slide .slide-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 16px;
+}
+.hero-slide .slide-title .char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(50px);
+    filter: blur(12px);
+    transition: opacity 0.8s cubic-bezier(0.25,1,0.5,1),
+                transform 0.8s cubic-bezier(0.25,1,0.5,1),
+                filter 0.8s cubic-bezier(0.25,1,0.5,1);
+}
+.hero-slide.active .slide-title .char {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+.hero-slide .slide-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.6);
+    max-width: 440px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.25,1,0.5,1) 0.4s,
+                transform 0.8s cubic-bezier(0.25,1,0.5,1) 0.4s;
+}
+.hero-slide.active .slide-desc { opacity: 1; transform: translateY(0); }
+.hero-slide .slide-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease 0.6s, transform 0.6s ease 0.6s;
+}
+.hero-slide.active .slide-buttons { opacity: 1; transform: translateY(0); }
+
+/* Progress dashes */
+.hero-dashes {
+    position: fixed;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+}
+@media(max-width:767px) { .hero-dashes { right: 16px; } }
+.hero-dash {
+    width: 3px;
+    height: 32px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.hero-dash-fill {
+    width: 100%;
+    height: 0%;
+    background: #fff;
+    border-radius: 2px;
+    transition: height 0.1s linear;
+}
+
+/* Marquee at bottom of hero viewport */
+.hero-marquee {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 20;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    height: 40px;
+    display: flex;
+    align-items: center;
+}
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+.marquee-inner {
+    display: flex;
+    white-space: nowrap;
+    gap: 48px;
+    animation: marquee 25s linear infinite;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    color: #86868B;
+}
+
+/* Hide hero UI after scroll past */
+body.hero-done #hero-canvas,
+body.hero-done .hero-ui,
+body.hero-done .hero-dashes,
+body.hero-done .hero-marquee { display: none; }
+
+/* Filters modal */
+.filters-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(12px);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+.filters-overlay.open { opacity: 1; visibility: visible; }
+.filters-panel {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 100%; max-width: 380px;
+    background: #0A0A0A;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    padding: 24px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.filters-overlay.open .filters-panel { transform: translateX(0); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO (scroll-driven like index.html) -->
+<section id="hero">
+    <canvas id="hero-canvas"></canvas>
+
+    <div class="hero-ui">
+        <div class="hero-slide active" id="hslide-1">
+            <h2 class="slide-title">Только<br>оригинал</h2>
+            <p class="slide-desc">Ни одной реплики, ни одного восстановленного корпуса. Каждый iPhone проверяется по серийному номеру и приходит с честно указанным состоянием.</p>
+            <div class="slide-buttons">
+                <a href="#catalog" class="font-display text-sm px-6 py-3 bg-white text-black rounded-pill inline-block pointer-events-auto">Смотреть каталог</a>
+                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-6 py-3 border border-white/30 rounded-pill inline-block pointer-events-auto hover:border-white transition">Telegram</a>
+            </div>
+        </div>
+        <div class="hero-slide" id="hslide-2">
+            <h2 class="slide-title">Гарантия<br>везде</h2>
+            <p class="slide-desc">Международная гарантия Apple действует в любой стране с авторизованным сервисом. Плюс наша собственная гарантия на каждый б/у аппарат.</p>
+            <div class="slide-buttons">
+                <a href="#catalog" class="font-display text-sm px-6 py-3 bg-white text-black rounded-pill inline-block pointer-events-auto">Смотреть каталог</a>
+                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-6 py-3 border border-white/30 rounded-pill inline-block pointer-events-auto hover:border-white transition">Telegram</a>
+            </div>
+        </div>
+        <div class="hero-slide" id="hslide-3">
+            <h2 class="slide-title">Забирайте<br>сегодня</h2>
+            <p class="slide-desc">Кредит и рассрочка на любое устройство. Оформление в день обращения, без залогов и поручителей. Телефон вы получаете сразу.</p>
+            <div class="slide-buttons">
+                <a href="#catalog" class="font-display text-sm px-6 py-3 bg-white text-black rounded-pill inline-block pointer-events-auto">Смотреть каталог</a>
+                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-6 py-3 border border-white/30 rounded-pill inline-block pointer-events-auto hover:border-white transition">Telegram</a>
+            </div>
+        </div>
+        <div class="hero-slide" id="hslide-4">
+            <h2 class="slide-title">10 000+<br>покупателей</h2>
+            <p class="slide-desc">Работаем с 2018 года. Репутация решает всё — мы говорим о состоянии устройства прямо, даже когда это невыгодно.</p>
+            <div class="slide-buttons">
+                <a href="#catalog" class="font-display text-sm px-6 py-3 bg-white text-black rounded-pill inline-block pointer-events-auto">Смотреть каталог</a>
+                <a href="https://t.me/market_chanel_minsk" target="_blank" class="font-display text-sm px-6 py-3 border border-white/30 rounded-pill inline-block pointer-events-auto hover:border-white transition">Telegram</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-dashes">
+        <div class="hero-dash"><div class="hero-dash-fill" id="dfill-1"></div></div>
+        <div class="hero-dash"><div class="hero-dash-fill" id="dfill-2"></div></div>
+        <div class="hero-dash"><div class="hero-dash-fill" id="dfill-3"></div></div>
+        <div class="hero-dash"><div class="hero-dash-fill" id="dfill-4"></div></div>
+    </div>
+
+    <div class="hero-marquee">
+        <div class="marquee-inner">
+            <span>Чехол MagSafe и защитное стекло — в подарок</span>
+            <span>·</span>
+            <span>Бесплатная доставка по Минску</span>
+            <span>·</span>
+            <span>Работаем 10:00–22:00 без выходных</span>
+            <span>·</span>
+            <span>Чехол MagSafe и защитное стекло — в подарок</span>
+            <span>·</span>
+            <span>Бесплатная доставка по Минску</span>
+            <span>·</span>
+            <span>Работаем 10:00–22:00 без выходных</span>
+            <span>·</span>
+        </div>
+    </div>
+</section>
+
+<!-- CATALOG -->
+<section id="catalog" class="max-w-container mx-auto px-6 md:px-12 pt-20 md:pt-32">
+    <div class="reveal flex items-end justify-between">
+        <div>
+            <h2 class="font-display font-semibold tracking-tight" style="font-size:clamp(2rem,4vw,3.5rem)">Каталог</h2>
+            <p class="text-text-muted mt-2">{{ devices|length }} устройств в наличии</p>
+        </div>
+        <button id="open-filters" class="font-display text-sm px-5 py-2 border border-white/20 rounded-pill hover:border-white/50 transition">Фильтры</button>
+    </div>
+
+    <!-- Chips (quick model filter) -->
+    <form method="get" action="/" id="chip-form" class="reveal mt-6 flex flex-wrap gap-2">
+        <input type="hidden" name="storage" value="{{ filters.storage or '' }}">
+        <input type="hidden" name="price_min" value="{{ filters.price_min or '' }}">
+        <input type="hidden" name="price_max" value="{{ filters.price_max or '' }}">
+        <input type="hidden" name="battery_min" value="{{ filters.battery_min or '' }}">
+        <input type="hidden" name="condition_min" value="{{ filters.condition_min or '' }}">
+        <input type="hidden" name="sort" value="{{ filters.sort or 'newest' }}">
+        <button type="submit" name="model" value="" class="chip font-display text-xs px-4 py-2 rounded-pill {% if not filters.model %}active{% endif %}">Все</button>
+        {% for m in models[:16] %}
+        <button type="submit" name="model" value="{{ m.id }}" class="chip font-display text-xs px-4 py-2 rounded-pill {% if filters.model == m.id|string %}active{% endif %}">{{ m.short_name }}</button>
+        {% endfor %}
+    </form>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-8">
+        {% for d in devices %}
+        <a href="/device/{{ d.model.slug }}-{{ d.id }}" class="device-card rounded-card overflow-hidden bg-surface block reveal">
+            <div class="aspect-square bg-white flex items-center justify-center overflow-hidden">
+                {% set first_media = d.media[0] if d.media else None %}
+                {% if first_media and first_media.storage_url %}
+                    {% if first_media.kind.value == 'video' %}
+                    <video class="w-full h-full object-contain" muted playsinline><source src="{{ first_media.storage_url }}"></video>
+                    {% else %}
+                    <img src="{{ first_media.storage_url }}" class="w-full h-full object-contain" alt="{{ d.model.name }}">
+                    {% endif %}
+                {% else %}
+                <span class="text-5xl opacity-20">📱</span>
+                {% endif %}
+            </div>
+            <div class="p-5">
+                <h3 class="font-display font-semibold text-lg">{{ d.model.short_name }} {{ "1TB" if d.storage_gb == 1024 else d.storage_gb ~ "GB" }}</h3>
+                <p class="text-sm text-text-muted mt-1">{{ d.color }} · {{ d.condition }}/10 · АКБ {{ d.battery_pct }}%</p>
+                <div class="mt-3 flex items-baseline gap-3">
+                    <span class="font-display font-semibold text-xl tabular-nums">{{ (d.price_usd|float * rate)|int }} BYN</span>
+                    <span class="text-sm text-text-muted tabular-nums">{{ d.price_usd|int }} у.е.</span>
+                </div>
+                <span class="card-cta text-xs text-text-muted mt-3 inline-block">Подробнее →</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% if not devices %}
+    <p class="text-text-muted text-center py-20 reveal">Нет устройств по заданным фильтрам.</p>
+    {% endif %}
+</section>
+
+<!-- Filters overlay -->
+<div class="filters-overlay" id="filters-overlay">
+    <div class="filters-panel">
+        <div class="flex justify-between items-center mb-8">
+            <h3 class="font-display font-semibold text-lg">Фильтры</h3>
+            <button id="close-filters" class="text-text-muted hover:text-white text-2xl">&times;</button>
+        </div>
+        <form method="get" action="/" class="space-y-6">
+            <div>
+                <label class="block text-sm text-text-muted mb-2">Модель</label>
+                <select name="model" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+                    <option value="">Все модели</option>
+                    {% for m in models %}
+                    <option value="{{ m.id }}" {% if filters.model == m.id|string %}selected{% endif %}>{{ m.short_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-text-muted mb-2">Память</label>
+                <select name="storage" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+                    <option value="">Любая</option>
+                    {% for gb in [128, 256, 512, 1024] %}
+                    <option value="{{ gb }}" {% if filters.storage == gb %}selected{% endif %}>{{ "1TB" if gb == 1024 else gb ~ " GB" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm text-text-muted mb-2">Цена от (у.е.)</label>
+                    <input type="number" name="price_min" value="{{ filters.price_min or '' }}" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm text-text-muted mb-2">Цена до (у.е.)</label>
+                    <input type="number" name="price_max" value="{{ filters.price_max or '' }}" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-text-muted mb-2">АКБ минимум %</label>
+                <input type="number" name="battery_min" value="{{ filters.battery_min or '' }}" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-text-muted mb-2">Состояние минимум</label>
+                <input type="number" step="0.5" name="condition_min" value="{{ filters.condition_min or '' }}" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm text-text-muted mb-2">Сортировка</label>
+                <select name="sort" class="w-full bg-surface-2 border border-white/[0.08] rounded-card px-4 py-3 text-sm">
+                    <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Новые</option>
+                    <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                    <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full font-display text-sm font-semibold px-6 py-4 bg-white text-black rounded-pill hover:bg-white/90 transition">Применить</button>
+        </form>
+    </div>
+</div>
+
+<!-- Guarantees -->
+<section id="guarantees" class="max-w-container mx-auto px-6 md:px-12 pt-20 md:pt-32">
+    <div class="reveal grid md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-card border border-white/[0.08]">
+            <p class="font-display font-semibold text-lg mb-2">🛡 Гарантия</p>
+            <p class="text-sm text-text-muted leading-relaxed">30 дней наша + международная Apple на все устройства.</p>
+        </div>
+        <div class="p-6 rounded-card border border-white/[0.08]">
+            <p class="font-display font-semibold text-lg mb-2">🎁 В подарок</p>
+            <p class="text-sm text-text-muted leading-relaxed">Чехол MagSafe, защитное стекло и кабель к каждому iPhone.</p>
+        </div>
+        <div class="p-6 rounded-card border border-white/[0.08]">
+            <p class="font-display font-semibold text-lg mb-2">🚗 Доставка</p>
+            <p class="text-sm text-text-muted leading-relaxed">Бесплатно по Минску. Отправка по РБ от 20 руб.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Filters panel -->
+<script>
+document.getElementById('open-filters').addEventListener('click', () => {
+    document.getElementById('filters-overlay').classList.add('open');
+});
+document.getElementById('close-filters').addEventListener('click', () => {
+    document.getElementById('filters-overlay').classList.remove('open');
+});
+document.getElementById('filters-overlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+</script>
+
+<!-- 3D Hero -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/examples/jsm/loaders/GLTFLoader.js": "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js",
+    "three/examples/jsm/loaders/RGBELoader.js": "https://unpkg.com/three@0.160.0/examples/jsm/loaders/RGBELoader.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+
+const canvas = document.getElementById('hero-canvas');
+const heroSection = document.getElementById('hero');
+let scene, camera, renderer, modelPivot, mixer;
+const clock = new THREE.Clock();
+let currentScroll = 0;
+let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+const sizes = { width: window.innerWidth, height: window.innerHeight };
+let heroDone = false;
+
+// Sparks (from index.html)
+const sparkCount = 450;
+const sparkData = [];
+let sparkParticles;
+
+function createSparkTexture() {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const ctx = c.getContext('2d');
+    const gradient = ctx.createRadialGradient(8,8,0,8,8,8);
+    gradient.addColorStop(0,'rgba(255,255,255,1)');
+    gradient.addColorStop(0.25,'rgba(255,255,255,0.85)');
+    gradient.addColorStop(0.6,'rgba(255,255,255,0.3)');
+    gradient.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,16,16);
+    return new THREE.CanvasTexture(c);
+}
+
+function createSparks() {
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(sparkCount*3);
+    const colors = new Float32Array(sparkCount*3);
+    for (let i=0; i<sparkCount; i++) {
+        positions[i*3]=(Math.random()-0.5)*6.5;
+        positions[i*3+1]=(Math.random()-0.5)*5.0-0.5;
+        positions[i*3+2]=(Math.random()-0.5)*6.5;
+        if (Math.random()<0.6) {
+            colors[i*3]=1.0; colors[i*3+1]=0.55+Math.random()*0.1; colors[i*3+2]=0.1+Math.random()*0.1;
+        } else {
+            colors[i*3]=1.0; colors[i*3+1]=0.95; colors[i*3+2]=0.75;
+        }
+        sparkData.push({
+            speedX:(Math.random()-0.5)*0.4,
+            speedY:0.15+Math.random()*0.3,
+            speedZ:(Math.random()-0.5)*0.4,
+            swaySpeed:0.5+Math.random()*1.5,
+            swayRadius:0.05+Math.random()*0.15,
+            phase:Math.random()*Math.PI*2
+        });
+    }
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    sparkParticles = new THREE.Points(geometry, new THREE.PointsMaterial({
+        size:0.025, vertexColors:true, transparent:true, opacity:0.85,
+        blending:THREE.AdditiveBlending, depthWrite:false, map:createSparkTexture()
+    }));
+    scene.add(sparkParticles);
+}
+
+// Slides logic (scroll-driven like index.html)
+function splitChars() {
+    document.querySelectorAll('.hero-slide .slide-title').forEach(title => {
+        const text = title.innerHTML;
+        let html = '', delay = 0;
+        text.split(/(<br\s*\/?>)/i).forEach(part => {
+            if (part.toLowerCase().startsWith('<br')) { html += part; }
+            else {
+                for (let i=0; i<part.length; i++) {
+                    if (part[i]===' ') html += ' ';
+                    else { html += `<span class="char" style="transition-delay:${delay*0.035}s">${part[i]}</span>`; delay++; }
+                }
+            }
+        });
+        title.innerHTML = html;
+    });
+}
+
+function updateSlides(scroll) {
+    const s1=document.getElementById('hslide-1');
+    const s2=document.getElementById('hslide-2');
+    const s3=document.getElementById('hslide-3');
+    const s4=document.getElementById('hslide-4');
+    if(s1)s1.classList.toggle('active',scroll>=0&&scroll<0.25);
+    if(s2)s2.classList.toggle('active',scroll>=0.25&&scroll<0.50);
+    if(s3)s3.classList.toggle('active',scroll>=0.50&&scroll<0.75);
+    if(s4)s4.classList.toggle('active',scroll>=0.75);
+
+    for(let i=1;i<=4;i++){
+        const fill=document.getElementById(`dfill-${i}`);
+        if(fill){
+            const start=(i-1)*0.25, end=i*0.25;
+            let p=(scroll-start)/(end-start);
+            p=Math.max(0,Math.min(1,p));
+            fill.style.height=`${p*100}%`;
+        }
+    }
+}
+
+// Once user scrolls past hero, lock it
+function checkHeroDone() {
+    if (heroDone) return;
+    const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
+    if (window.scrollY >= heroBottom - window.innerHeight) {
+        heroDone = true;
+        document.body.classList.add('hero-done');
+        heroSection.style.height = '0';
+        heroSection.style.overflow = 'hidden';
+        sessionStorage.setItem('heroViewed', '1');
+        window.scrollTo(0, 0);
+    }
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    if (heroDone) return;
+    const delta = clock.getDelta();
+    const time = clock.getElapsedTime();
+    if(mixer) mixer.update(delta);
+
+    const maxScroll = heroSection.offsetHeight - window.innerHeight;
+    const scrollTop = window.scrollY - heroSection.offsetTop;
+    const targetScroll = maxScroll > 0 ? Math.max(0, Math.min(1, scrollTop / maxScroll)) : 0;
+    currentScroll += (targetScroll - currentScroll) * 0.025;
+
+    mouseX += (targetMouseX - mouseX) * 0.05;
+    mouseY += (targetMouseY - mouseY) * 0.05;
+
+    // Camera orbit (from index.html)
+    const phi = currentScroll * Math.PI * 2.0;
+    const y = 0.35 + Math.sin(currentScroll * Math.PI) * 0.8;
+    const radius = 4.2 - Math.sin(currentScroll * Math.PI) * 0.6;
+    const x = radius * Math.sin(phi);
+    const z = radius * Math.cos(phi);
+    camera.position.lerp(new THREE.Vector3(x, y, z), 0.025);
+    camera.lookAt(new THREE.Vector3(0, -0.15, 0));
+
+    if (modelPivot) {
+        modelPivot.rotation.y = Math.PI/2 + mouseX * 0.25;
+        modelPivot.rotation.x = mouseY * 0.15;
+    }
+
+    // Sparks
+    if (sparkParticles) {
+        const positions = sparkParticles.geometry.attributes.position.array;
+        const scrollVelocity = Math.abs(targetScroll - currentScroll);
+        const speedMult = 1.0 + scrollVelocity * 9.0;
+        const turb = scrollVelocity * 0.8;
+        for (let i=0; i<sparkCount; i++) {
+            const idx=i*3; const d=sparkData[i];
+            positions[idx]+=d.speedX*delta*speedMult;
+            positions[idx+1]+=d.speedY*delta*speedMult;
+            positions[idx+2]+=d.speedZ*delta*speedMult;
+            const sw=d.swayRadius*(1.0+turb*4.0);
+            positions[idx]+=Math.sin(time*d.swaySpeed+d.phase)*sw*delta;
+            positions[idx+2]+=Math.cos(time*d.swaySpeed+d.phase)*sw*delta;
+            if(positions[idx+1]>3.0||Math.abs(positions[idx])>3.5||Math.abs(positions[idx+2])>3.5){
+                positions[idx+1]=-2.5;
+                positions[idx]=(Math.random()-0.5)*3.0;
+                positions[idx+2]=(Math.random()-0.5)*3.0;
+            }
+        }
+        sparkParticles.geometry.attributes.position.needsUpdate=true;
+    }
+
+    updateSlides(currentScroll);
+    renderer.render(scene, camera);
+}
+
+// Skip hero if already viewed in this session (tab)
+if (sessionStorage.getItem('heroViewed')) {
+    heroDone = true;
+    document.body.classList.add('hero-done');
+    heroSection.style.height = '0';
+    heroSection.style.overflow = 'hidden';
+}
+
+// Init
+splitChars();
+
+if (heroDone) {
+    // Don't init 3D scene if hero is hidden
+} else {
+
+scene = new THREE.Scene();
+scene.background = new THREE.Color('#000000');
+
+camera = new THREE.PerspectiveCamera(50, sizes.width/sizes.height, 0.1, 100);
+camera.position.set(0, 0.35, 4.2);
+scene.add(camera);
+
+renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:"high-performance" });
+renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 2.2;
+
+// Lighting (original)
+scene.add(new THREE.AmbientLight('#ffffff',0.1));
+const keyLight=new THREE.SpotLight('#ffffff',18.0);
+keyLight.position.set(4,6,3); keyLight.angle=Math.PI/4; keyLight.penumbra=0.9;
+keyLight.castShadow=true; keyLight.shadow.mapSize.set(2048,2048);
+scene.add(keyLight);
+scene.add(new THREE.DirectionalLight('#c9e8ee',10.0).translateX(-5).translateY(3).translateZ(-4));
+const rimLight=new THREE.DirectionalLight('#c9e8ee',10.0);
+rimLight.position.set(-5,3,-4); scene.add(rimLight);
+const fillLight=new THREE.DirectionalLight('#fff3e6',0.8);
+fillLight.position.set(-2,-4,2); scene.add(fillLight);
+
+// HDR env + model
+const pmrem=new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+new RGBELoader().load('https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr',(hdr)=>{
+    scene.environment=pmrem.fromEquirectangular(hdr).texture;
+    hdr.dispose(); pmrem.dispose();
+    new GLTFLoader().load('/static/models/iphone_17_pro_silver.glb',(gltf)=>{
+        const model=gltf.scene;
+        modelPivot=new THREE.Group();
+        scene.add(modelPivot);
+        modelPivot.add(model);
+        const box=new THREE.Box3().setFromObject(model);
+        const sz=box.getSize(new THREE.Vector3());
+        const maxDim=Math.max(sz.x,sz.y,sz.z);
+        const scale=3.5/(maxDim>0.0001?maxDim:1);
+        model.scale.setScalar(scale);
+        model.updateMatrixWorld(true);
+        const center=new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        modelPivot.position.y=-0.4;
+        if(gltf.animations?.length){
+            mixer=new THREE.AnimationMixer(model);
+            gltf.animations.forEach(c=>mixer.clipAction(c).play());
+        }
+    });
+});
+
+createSparks();
+animate();
+
+window.addEventListener('scroll', checkHeroDone);
+window.addEventListener('mousemove',(e)=>{
+    targetMouseX=(e.clientX/window.innerWidth)*2-1;
+    targetMouseY=(e.clientY/window.innerHeight)*2-1;
+});
+window.addEventListener('resize',()=>{
+    sizes.width=window.innerWidth; sizes.height=window.innerHeight;
+    camera.aspect=sizes.width/sizes.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(sizes.width,sizes.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+});
+
+} // end else (hero not viewed)
+</script>
+{% endblock %}

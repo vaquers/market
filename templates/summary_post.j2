@@ -1,0 +1,16 @@
+🔔 <b>Список актуальных Б/У устройств</b>
+
+🛡 Гарантия 30 дней
+🚗 Доставка по Минску бесплатно
+📦 Отправка по РБ
+
+{% for group_name, devices in groups %}
+<b>{{ group_name }}</b>
+{% for d in devices %}
+• {{ d.storage_gb }}GB {{ d.color }} — {{ d.price_usd }} у.е.{% if d.channel_message_id %} <a href="https://t.me/market_chanel_minsk/{{ d.channel_message_id }}">→</a>{% endif %}
+
+{% endfor %}
+{% endfor %}
+🌐 Полный каталог: {{ site_url }}
+
+@GadgetMarketby | +375 (29) 676-31-21
