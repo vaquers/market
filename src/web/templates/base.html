@@ -17,12 +17,12 @@
         theme: {
             extend: {
                 colors: {
-                    black: '#000000',
-                    surface: '#0A0A0A',
-                    'surface-2': '#141414',
-                    white: '#FFFFFF',
-                    'text-muted': '#86868B',
-                    border: 'rgba(255,255,255,0.08)',
+                    black: '#383838',
+                    surface: '#404040',
+                    'surface-2': '#4A4A4A',
+                    white: '#AAAAAA',
+                    'text-muted': '#888888',
+                    border: 'rgba(170,170,170,0.15)',
                     sold: 'rgba(255,69,58,0.7)',
                 },
                 fontFamily: {
@@ -45,8 +45,8 @@
         html { scroll-behavior: smooth; }
         body {
             font-family: -apple-system, 'SF Pro Text', Inter, sans-serif;
-            background: #000;
-            color: #fff;
+            background: #383838;
+            color: #AAAAAA;
             -webkit-font-smoothing: antialiased;
         }
         .font-display { font-family: 'Unbounded', sans-serif; }
@@ -54,10 +54,10 @@
 
         /* Header blur on scroll */
         .header-scrolled {
-            background: rgba(0,0,0,0.8);
+            background: rgba(56,56,56,0.8);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(170,170,170,0.15);
         }
 
         /* Smooth section reveals */
@@ -73,11 +73,11 @@
 
         /* Card hover */
         .device-card {
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid rgba(170,170,170,0.15);
             transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.4s cubic-bezier(0.16,1,0.3,1);
         }
         .device-card:hover {
-            border-color: rgba(255,255,255,0.25);
+            border-color: rgba(170,170,170,0.35);
             transform: scale(1.01);
         }
         .device-card .card-cta {
@@ -99,14 +99,14 @@
 
         /* Chip filter */
         .chip {
-            border: 1px solid rgba(255,255,255,0.15);
+            border: 1px solid rgba(170,170,170,0.2);
             transition: all 0.3s ease;
         }
-        .chip:hover { border-color: rgba(255,255,255,0.4); }
+        .chip:hover { border-color: rgba(170,170,170,0.5); }
         .chip.active {
-            background: #fff;
-            color: #000;
-            border-color: #fff;
+            background: #AAAAAA;
+            color: #383838;
+            border-color: #AAAAAA;
         }
 
         /* Reduced motion */
@@ -142,7 +142,7 @@
         <div class="max-w-container mx-auto px-6 md:px-12 py-16 md:py-20">
             <div class="grid md:grid-cols-3 gap-12">
                 <div>
-                    <img src="/static/img/logo.png" alt="Gadget Market" class="h-8 w-auto mb-4 opacity-60">
+                    <img src="/static/img/applemnsk_logo.png" alt="AppleMNSK" class="h-8 w-auto mb-4 opacity-60">
                     <p class="text-sm text-text-muted">Б/У iPhone с гарантией в Минске.<br>Работаем с 2018 года.</p>
                 </div>
                 <div>

@@ -6,7 +6,7 @@
 #hero {
     position: relative;
     height: 900vh;
-    background: #000;
+    background: #383838;
 }
 #hero-canvas {
     position: fixed;
@@ -42,7 +42,7 @@
     font-size: clamp(2.2rem, 6vw, 4.5rem);
     line-height: 0.95;
     letter-spacing: -0.03em;
-    color: #fff;
+    color: #AAAAAA;
     margin-bottom: 16px;
 }
 .hero-slide .slide-title .char {
@@ -62,7 +62,7 @@
 .hero-slide .slide-desc {
     font-size: 15px;
     line-height: 1.7;
-    color: rgba(255,255,255,0.6);
+    color: rgba(170,170,170,0.6);
     max-width: 440px;
     opacity: 0;
     transform: translateY(30px);
@@ -95,14 +95,14 @@
 .hero-dash {
     width: 3px;
     height: 32px;
-    background: rgba(255,255,255,0.15);
+    background: rgba(170,170,170,0.15);
     border-radius: 2px;
     overflow: hidden;
 }
 .hero-dash-fill {
     width: 100%;
     height: 0%;
-    background: #fff;
+    background: #AAAAAA;
     border-radius: 2px;
     transition: height 0.1s linear;
 }
@@ -112,8 +112,8 @@
     position: fixed;
     bottom: 0; left: 0; right: 0;
     z-index: 20;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    background: rgba(0,0,0,0.6);
+    border-top: 1px solid rgba(170,170,170,0.15);
+    background: rgba(56,56,56,0.6);
     backdrop-filter: blur(10px);
     overflow: hidden;
     height: 40px;
@@ -131,7 +131,7 @@
     animation: marquee 25s linear infinite;
     font-family: 'Unbounded', sans-serif;
     font-size: 11px;
-    color: #86868B;
+    color: #888888;
 }
 
 /* Hide hero UI after scroll past */
@@ -143,7 +143,7 @@ body.hero-done .hero-marquee { display: none; }
 /* Filters modal */
 .filters-overlay {
     position: fixed; inset: 0; z-index: 100;
-    background: rgba(0,0,0,0.85);
+    background: rgba(56,56,56,0.85);
     backdrop-filter: blur(12px);
     opacity: 0; visibility: hidden;
     transition: opacity 0.3s, visibility 0.3s;
@@ -152,8 +152,8 @@ body.hero-done .hero-marquee { display: none; }
 .filters-panel {
     position: absolute; right: 0; top: 0; bottom: 0;
     width: 100%; max-width: 380px;
-    background: #0A0A0A;
-    border-left: 1px solid rgba(255,255,255,0.08);
+    background: #404040;
+    border-left: 1px solid rgba(170,170,170,0.15);
     padding: 24px;
     overflow-y: auto;
     transform: translateX(100%);
@@ -574,7 +574,7 @@ if (heroDone) {
 } else {
 
 scene = new THREE.Scene();
-scene.background = new THREE.Color('#000000');
+scene.background = new THREE.Color('#383838');
 
 camera = new THREE.PerspectiveCamera(50, sizes.width/sizes.height, 0.1, 100);
 camera.position.set(0, 0.35, 4.2);
